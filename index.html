@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Smart Home</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #e5e7eb;
+        --accent: #22c55e;
+        --danger: #ef4444;
+        --info: #38bdf8;
+      }
+      .light {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #020617;
+      }
+      body {
+        margin: 0;
+        font-family: Arial;
+        background: var(--bg);
+        color: var(--text);
+        transition: 0.3s;
+      }
+      .container {
+        max-width: 900px;
+        margin: auto;
+        padding: 20px;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      button.small {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: var(--card);
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      }
+      .status {
+        font-size: 26px;
+        font-weight: bold;
+      }
+      .main-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+      .open {
+        background: var(--accent);
+      }
+      .pump {
+        background: var(--info);
+      }
+      .pass {
+        background: #a855f7;
+      }
+      .safe {
+        color: var(--accent);
+      }
+      .danger {
+        color: var(--danger);
+      }
+      .openGate {
+        color: #22c55e;
+      }
+      .closedGate {
+        color: #ef4444;
+      }
+      input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 10px;
+        border: none;
+        margin-bottom: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="top">
+        <h1 id="title">Smart Home</h1>
+        <div>
+          <button class="small" onclick="toggleMode()">🌙</button>
+          <button class="small" onclick="toggleLang()">🌐</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2 id="gateTxt">Gate</h2>
+          <div id="gate" class="status closedGate">Closed</div>
+          <button class="main-btn open" onclick="openGate()" id="openBtn">
+            Open
+          </button>
+        </div>
+
+        <div class="card">
+          <h2 id="waterTxt">Water Level</h2>
+          <div id="water" class="status">0%</div>
+        </div>
+
+        <div class="card">
+          <h2 id="pumpTxt">Pump</h2>
+          <div id="pump" class="status">OFF</div>
+          <button class="main-btn pump" onclick="togglePump()" id="pumpBtn">
+            Toggle
+          </button>
+        </div>
+
+        <div class="card">
+          <h2 id="gasTxt">Gas</h2>
+          <div id="gas" class="status safe">Safe</div>
+        </div>
+
+        <div class="card">
+          <h2 id="passTxt">Change Password</h2>
+          <input id="newpass" type="password" placeholder="New Password" />
+          <button class="main-btn pass" onclick="setPass()" id="saveBtn">
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const dict = {
+        en: {
+          title: "Smart Home",
+          gate: "Gate",
+          open: "Open",
+          water: "Water Level",
+          pump: "Pump",
+          toggle: "Toggle",
+          gas: "Gas",
+          safe: "Safe",
+          danger: "DANGER",
+          pass: "Change Password",
+          save: "Save",
+          opened: "Open",
+          closed: "Closed",
+        },
+        ar: {
+          title: "البيت الذكي",
+          gate: "البوابة",
+          open: "فتح",
+          water: "مستوى الماء",
+          pump: "المضخة",
+          toggle: "تشغيل / إيقاف",
+          gas: "الغاز",
+          safe: "آمن",
+          danger: "خطر",
+          pass: "تغيير كلمة السر",
+          save: "حفظ",
+          opened: "مفتوحة",
+          closed: "مغلقة",
+        },
+      };
+
+      let lang = localStorage.lang || "en";
+      let mode = localStorage.mode || "dark";
+      function apply() {
+        document.body.classList.toggle("light", mode === "light");
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        title.innerText = dict[lang].title;
+        gateTxt.innerText = dict[lang].gate;
+        openBtn.innerText = dict[lang].open;
+        waterTxt.innerText = dict[lang].water;
+        pumpTxt.innerText = dict[lang].pump;
+        pumpBtn.innerText = dict[lang].toggle;
+        gasTxt.innerText = dict[lang].gas;
+        passTxt.innerText = dict[lang].pass;
+        saveBtn.innerText = dict[lang].save;
+      }
+      function toggleLang() {
+        lang = lang === "en" ? "ar" : "en";
+        localStorage.lang = lang;
+        apply();
+      }
+      function toggleMode() {
+        mode = mode === "dark" ? "light" : "dark";
+        localStorage.mode = mode;
+        apply();
+      }
+      apply();
+
+      function openGate() {
+        fetch("/open");
+      }
+      function togglePump() {
+        fetch("/pump");
+      }
+      function setPass() {
+        fetch("/setpass", { method: "POST", body: newpass.value });
+        alert("OK");
+      }
+
+      function refresh() {
+        fetch("/status")
+          .then((r) => r.json())
+          .then((d) => {
+            pump.innerText = d.pump ? "ON" : "OFF";
+            water.innerText = d.water + "%";
+            gas.innerText = d.gas ? dict[lang].danger : dict[lang].safe;
+            gas.className = "status " + (d.gas ? "danger" : "safe");
+
+            gate.innerText = d.gate ? dict[lang].opened : dict[lang].closed;
+            gate.className = "status " + (d.gate ? "openGate" : "closedGate");
+          });
+      }
+      setInterval(refresh, 2000);
+      refresh();
+    </script>
+  </body>
+</html>
